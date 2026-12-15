@@ -26,6 +26,13 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
+# draw.io backup / temp files (created while editing .drawio docs)
+*.drawio.bkp
+*.drawio.dtmp
+
+# Logs
+*.log
+
 # Editor / OS
 .vscode/
 .idea/

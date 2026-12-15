@@ -1,0 +1,142 @@
+<mxfile host="drawio">
+  <diagram id="jwt" name="JWT anatomy">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c1" value="&lt;b style=&quot;font-size:22px&quot;&gt;Anatomy of a JWT (HS256)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#555&quot;&gt;Real values from &lt;i&gt;api/routes/learning/build_jwt_myself.py&lt;/i&gt; · verified identical to &lt;i&gt;jwt.encode()&lt;/i&gt;&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=top;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1100" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c2" value="&lt;b&gt;1 · The token: three base64url parts joined by dots&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="95" width="900" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;span style=&quot;font-family:Courier New;color:#c0392b;font-weight:bold&quot;&gt;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9&lt;/span&gt;&lt;b style=&quot;font-size:16px&quot;&gt;.&lt;/b&gt;&lt;span style=&quot;font-family:Courier New;color:#8e44ad;font-weight:bold&quot;&gt;eyJ1c2VyX2lkIjoiMSIsInN1YiI6IjEiLCJleHAiOjE3NjU3MjAwMDB9&lt;/span&gt;&lt;b style=&quot;font-size:16px&quot;&gt;.&lt;/b&gt;&lt;span style=&quot;font-family:Courier New;color:#1f78b4;font-weight:bold&quot;&gt;wILaorGnJLIJnYq-64nbO3Vb8hQ6zztxHUqTJPJ7lAU&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=8;fillColor=#fafafa;strokeColor=#999999;fontSize=14;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="125" width="1600" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b style=&quot;color:#c0392b&quot;&gt;HEADER&lt;/b&gt; · how it was signed &amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;b style=&quot;color:#8e44ad&quot;&gt;PAYLOAD&lt;/b&gt; · the claims (who / until when) &amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;b style=&quot;color:#1f78b4&quot;&gt;SIGNATURE&lt;/b&gt; · proof nobody changed the first two" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="1200" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;2 · How each part is built&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="230" width="900" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="HEADER" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=15;fontColor=#ffffff;align=center;verticalAlign=middle;fillColor=#c0392b;strokeColor=#c0392b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="265" width="510" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;JSON (compact, no spaces)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;{&amp;quot;alg&amp;quot;:&amp;quot;HS256&amp;quot;,&amp;quot;typ&amp;quot;:&amp;quot;JWT&amp;quot;}&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;color:#555&quot;&gt;alg = HS256 → HMAC with SHA-256&lt;br&gt;typ = JWT&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#fdecea;strokeColor=#c0392b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="315" width="510" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;b&gt;encoded header&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#c0392b;font-weight:bold&quot;&gt;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#fdecea;strokeColor=#c0392b;" vertex="1" parent="1">
+          <mxGeometry x="40" y="505" width="510" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="base64url( utf-8 bytes )" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c0392b;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c7" target="c8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="PAYLOAD (claims)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=15;fontColor=#ffffff;align=center;verticalAlign=middle;fillColor=#8e44ad;strokeColor=#8e44ad;" vertex="1" parent="1">
+          <mxGeometry x="585" y="265" width="510" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;JSON (compact, no spaces)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;{&amp;quot;user_id&amp;quot;:&amp;quot;1&amp;quot;,&amp;quot;sub&amp;quot;:&amp;quot;1&amp;quot;,&amp;quot;exp&amp;quot;:1765720000}&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;color:#555&quot;&gt;&lt;b&gt;sub&lt;/b&gt; = subject → user id &quot;1&quot; (who)&lt;br&gt;&lt;b&gt;exp&lt;/b&gt; = 1765720000 → 2025-12-14 13:46:40 UTC (until when)&lt;br&gt;&lt;b&gt;user_id&lt;/b&gt; = custom claim (redundant with sub)&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#f4ecf7;strokeColor=#8e44ad;" vertex="1" parent="1">
+          <mxGeometry x="585" y="315" width="510" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;encoded payload&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#8e44ad;font-weight:bold&quot;&gt;eyJ1c2VyX2lkIjoiMSIsInN1YiI6IjEiLCJleHAiOjE3NjU3MjAwMDB9&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#f4ecf7;strokeColor=#8e44ad;" vertex="1" parent="1">
+          <mxGeometry x="585" y="505" width="510" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="base64url( utf-8 bytes )" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8e44ad;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c11" target="c12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="SIGNATURE" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fontStyle=1;fontSize=15;fontColor=#ffffff;align=center;verticalAlign=middle;fillColor=#1f78b4;strokeColor=#1f78b4;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="265" width="510" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;signing_input&lt;/b&gt; = encoded_header + &quot;.&quot; + encoded_payload&lt;br&gt;&lt;br&gt;&lt;b&gt;signature&lt;/b&gt; = HMAC-SHA256( &lt;b&gt;SECRET_KEY&lt;/b&gt;, signing_input )&lt;br&gt;&lt;br&gt;&lt;span style=&quot;color:#555&quot;&gt;SECRET_KEY never leaves the server.&lt;br&gt;Without it, nobody can compute a valid signature.&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#e8f1fa;strokeColor=#1f78b4;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="315" width="510" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;b&gt;raw digest: 32 bytes = 256 bits&lt;/b&gt; (binary, not text)&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;font-size:11px&quot;&gt;c0 82 da a2 b1 a7 24 b2 09 9d 8a be eb 89 db 3b &lt;br&gt;75 5b f2 14 3a cf 3b 71 1d 4a 93 24 f2 7b 94 05&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#e8f1fa;strokeColor=#1f78b4;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="645" width="510" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;b&gt;encoded signature&lt;/b&gt; (32 bytes → 43 chars)&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#1f78b4;font-weight:bold&quot;&gt;wILaorGnJLIJnYq-64nbO3Vb8hQ6zztxHUqTJPJ7lAU&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#e8f1fa;strokeColor=#1f78b4;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="785" width="510" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="formula" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1f78b4;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="c15" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="base64url( 32 bytes )" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1f78b4;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c16" target="c17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;b&gt;signing_input&lt;/b&gt; (the exact bytes that get signed)&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#c0392b;font-weight:bold&quot;&gt;eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9&lt;/span&gt;&lt;b&gt;.&lt;/b&gt;&lt;span style=&quot;font-family:Courier New;color:#8e44ad;font-weight:bold&quot;&gt;eyJ1c2VyX2lkIjoiMSIsInN1YiI6IjEiLCJleHAiOjE3NjU3MjAwMDB9&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#ffffff;strokeColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="645" width="835" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c0392b;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c8" target="c20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#8e44ad;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c12" target="c20">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="HMAC-SHA256(SECRET_KEY, ·).digest()" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#1f78b4;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c20" target="c16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;3 · The math&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="905" width="900" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;Base64url: 3 bytes → 4 characters (6 bits each)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Example: the first 3 bytes of the header JSON &lt;span style=&quot;font-family:Courier New;&quot;&gt;{&quot;a&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;&amp;nbsp;&amp;nbsp;'{' &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;'&quot;' &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;'a'&lt;br&gt;&amp;nbsp;&amp;nbsp;0x7B &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;0x22 &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;0x61&lt;br&gt;01111011 00100010 01100001 &amp;nbsp;&amp;nbsp;(24 bits)&lt;br&gt;011110|110010|001001|100001 (4 × 6 bits)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;30 &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;50 &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;9 &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;33&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b style=&quot;color:#c0392b&quot;&gt;e &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;y &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;J &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;h&lt;/b&gt;&lt;/span&gt;  → every JWT header starts with &lt;b&gt;eyJh&lt;/b&gt;&lt;br&gt;&lt;br&gt;Alphabet: A–Z (0–25) · a–z (26–51) · 0–9 (52–61) · &lt;b&gt;-&lt;/b&gt; (62) · &lt;b&gt;_&lt;/b&gt; (63)&lt;br&gt;url-safe: &lt;b&gt;-&lt;/b&gt; and &lt;b&gt;_&lt;/b&gt; replace + and /, and the &lt;b&gt;=&lt;/b&gt; padding is stripped&lt;br&gt;Length: ⌈ n·8 / 6 ⌉ chars → 32-byte signature = ⌈256/6⌉ = &lt;b&gt;43&lt;/b&gt; chars" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="40" y="940" width="510" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="&lt;b&gt;HMAC-SHA256 (RFC 2104)&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;HMAC(K, m) = H( (K' ⊕ opad) ‖ H( (K' ⊕ ipad) ‖ m ) )&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;H&lt;/b&gt; = SHA-256 (block size 64 bytes, output 32 bytes)&lt;br&gt;&lt;b&gt;K'&lt;/b&gt; = secret key padded with zeros to 64 bytes&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;(hashed first if longer than 64 bytes)&lt;br&gt;&lt;b&gt;ipad&lt;/b&gt; = 0x36 repeated 64× · &lt;b&gt;opad&lt;/b&gt; = 0x5C repeated 64×&lt;br&gt;&lt;b&gt;⊕&lt;/b&gt; = XOR · &lt;b&gt;‖&lt;/b&gt; = concatenate&lt;br&gt;&lt;b&gt;m&lt;/b&gt; = signing_input (header.payload)&lt;br&gt;&lt;br&gt;Two nested hashes: the inner one mixes the key into the message, the outer one seals it again. This blocks the &lt;i&gt;length-extension&lt;/i&gt; attack that a plain SHA-256(key ‖ m) would allow.&lt;br&gt;&lt;br&gt;&lt;b&gt;One-way:&lt;/b&gt; from the signature you cannot recover the key." style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="585" y="940" width="510" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="&lt;b&gt;Tamper test: change one claim&lt;/b&gt;&lt;br&gt;&lt;br&gt;Attacker edits &lt;span style=&quot;font-family:Courier New;&quot;&gt;&quot;sub&quot;:&quot;1&quot;&lt;/span&gt; → &lt;span style=&quot;font-family:Courier New;&quot;&gt;&quot;sub&quot;:&quot;2&quot;&lt;/span&gt;&lt;br&gt;&lt;br&gt;new payload:&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#8e44ad;font-weight:bold&quot;&gt;eyJ1c2VyX2lkIjoiMSIsInN1YiI6IjIiLCJleHAiOjE3NjU3MjAwMDB9&lt;/span&gt;&lt;br&gt;&lt;br&gt;signature the server &lt;b&gt;recomputes&lt;/b&gt;:&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#1f78b4;font-weight:bold&quot;&gt;TL92C9N2nLoNtO75-u_IIJhsgqxyXhfYWpQbsILgMX4&lt;/span&gt;&lt;br&gt;&lt;br&gt;signature in the token (old):&lt;br&gt;&lt;span style=&quot;font-family:Courier New;color:#1f78b4;font-weight:bold&quot;&gt;wILaorGnJLIJnYq-64nbO3Vb8hQ6zztxHUqTJPJ7lAU&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;b style=&quot;color:#c0392b&quot;&gt;≠ → rejected (401)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#555&quot;&gt;To forge a matching signature they would need SECRET_KEY.&lt;/span&gt;" style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1">
+          <mxGeometry x="1130" y="940" width="510" height="275" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;b&gt;4 · How the server verifies a token&lt;/b&gt; (jwt.decode / get_current_user)" style="text;html=1;align=left;verticalAlign=middle;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1245" width="1000" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="&lt;b&gt;Split&lt;/b&gt; on &quot;.&quot;&lt;br&gt;→ header, payload, signature" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1295" width="190" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" value="&lt;b&gt;alg&lt;/b&gt; in allowed list?&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;algorithms=[&quot;HS256&quot;]&lt;/span&gt;" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;fillColor=#fff8e1;strokeColor=#e0b040;" vertex="1" parent="1">
+          <mxGeometry x="280" y="1280" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" value="&lt;b&gt;Recompute&lt;/b&gt;&lt;br&gt;HMAC-SHA256(SECRET_KEY, header.payload)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="530" y="1295" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" value="signatures equal?&lt;br&gt;&lt;span style=&quot;font-family:Courier New;&quot;&gt;hmac.compare_digest&lt;/span&gt;" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;fillColor=#fff8e1;strokeColor=#e0b040;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1280" width="210" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" value="&lt;b&gt;exp&lt;/b&gt; &amp;gt; now?" style="rhombus;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;fillColor=#fff8e1;strokeColor=#e0b040;" vertex="1" parent="1">
+          <mxGeometry x="1060" y="1280" width="150" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" value="&lt;b&gt;Trust the claims&lt;/b&gt;&lt;br&gt;user = sub → load user from DB" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fontSize=12;align=center;verticalAlign=middle;spacing=6;fillColor=#ffffff;strokeColor=#555555;fillColor=#e8f6ee;strokeColor=#2e8b57;" vertex="1" parent="1">
+          <mxGeometry x="1260" y="1295" width="380" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" value="&lt;b&gt;401 Unauthorized&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=13;align=center;verticalAlign=middle;fillColor=#fdecea;strokeColor=#c0392b;fontColor=#c0392b;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1445" width="210" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#555555;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c29" target="c30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#555555;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c30" target="c31">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#555555;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c31" target="c32">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#555555;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c32" target="c33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" value="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#555555;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="c33" target="c34">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c0392b;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="c30" target="c35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c0392b;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="c32" target="c35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" value="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#c0392b;endArrow=block;endFill=1;fontSize=11;fontColor=#333333;labelBackgroundColor=#ffffff;dashed=1;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="c33" target="c35">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" value="&lt;b&gt;Key facts&lt;/b&gt;&lt;br&gt;&lt;br&gt;• &lt;b&gt;Encoded ≠ encrypted.&lt;/b&gt; Header and payload are only base64url: anyone can read them (try jwt.io). Never put passwords, hashes or secrets in the payload.&lt;br&gt;• The &lt;b&gt;signature&lt;/b&gt; gives &lt;b&gt;integrity + authenticity&lt;/b&gt;, not secrecy: it proves the server made the token and nobody changed a byte since.&lt;br&gt;• Compare signatures with &lt;b&gt;hmac.compare_digest&lt;/b&gt; (constant time), never with == (timing attack).&lt;br&gt;• Always pass &lt;b&gt;algorithms=[...]&lt;/b&gt; when decoding, so a forged &lt;span style=&quot;font-family:Courier New;&quot;&gt;&quot;alg&quot;:&quot;none&quot;&lt;/span&gt; token is rejected.&lt;br&gt;• Compact JSON matters: a single extra space changes the bytes → a different signature.&lt;br&gt;• &lt;b&gt;The password is not in the token.&lt;/b&gt; It is checked once at login (Argon2 verify); the JWT is what the client sends afterwards." style="whiteSpace=wrap;html=1;fontFamily=Helvetica;fontSize=12;align=left;verticalAlign=top;spacing=10;rounded=1;arcSize=4;fillColor=#f5f5f5;strokeColor=#999999;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1535" width="1600" height="170" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
