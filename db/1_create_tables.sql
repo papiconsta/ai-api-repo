@@ -25,3 +25,5 @@ CREATE TABLE IF NOT EXISTS messages (
 
 CREATE INDEX IF NOT EXISTS conversations_user_id_idx ON conversations (user_id);
 CREATE INDEX IF NOT EXISTS messages_conversation_id_id_idx ON messages (conversation_id, id);
+CREATE INDEX IF NOT EXISTS users_email_subdomain ON users (email); # added to help with login fetches
+

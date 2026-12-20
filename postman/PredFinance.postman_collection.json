@@ -1,0 +1,284 @@
+{
+  "info": {
+    "name": "PredFinance API",
+    "description": "Manual test requests for the PredFinance FastAPI backend.\n\n- `baseUrl` defaults to http://localhost:8000 (the `api` container).\n- Run **Login → With username** first: its test script saves the JWT into the `token` collection variable, and the `/me` requests use it automatically.\n- Register a user first if the database is empty.\n- After import, set the `password` collection variable (Variables tab) to any test password of 8+ characters. It is left empty in the file so no password is stored in it.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000", "type": "string" },
+    { "key": "username", "value": "kostas", "type": "string" },
+    { "key": "email", "value": "kostas@example.com", "type": "string" },
+    { "key": "password", "value": "", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root → 200",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/" }
+        },
+        {
+          "name": "Health check → 200",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Register",
+      "description": "POST /api/auth/register. JSON body.\n\nRules: username 3–50 chars, only A-Z a-z 0-9 _ . - (no @); password 8–100 chars; valid email.\nReturns {id, username, email}.",
+      "item": [
+        {
+          "name": "Valid → 201 (run again → 409)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 201 (or 409 if the user already exists)', () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));",
+              "if (pm.response.code === 201) {",
+              "  const body = pm.response.json();",
+              "  pm.test('Returns id, username, email', () => pm.expect(body).to.have.all.keys('id', 'username', 'email'));",
+              "  pm.test('No password in the response', () => pm.expect(pm.response.text()).to.not.include('password'));",
+              "}"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"{{email}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Duplicate username → 409",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 409', () => pm.response.to.have.status(409));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\",\n  \"email\": \"other@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Short password → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"maria\",\n  \"password\": \"123\",\n  \"email\": \"maria@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Invalid email → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"maria\",\n  \"password\": \"{{password}}\",\n  \"email\": \"abc\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Username with @ → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"maria@x\",\n  \"password\": \"{{password}}\",\n  \"email\": \"maria@example.com\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Missing email → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"maria\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "description": "POST /api/auth/login. **Form data** (x-www-form-urlencoded), not JSON.\n\n`username` can be the username or the email. Returns {access_token, token_type}. Wrong password and unknown user return the same 401 on purpose.",
+      "item": [
+        {
+          "name": "With username → 200 (saves token)",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('token_type is bearer', () => pm.expect(body.token_type).to.eql('bearer'));",
+              "pm.test('Has access_token', () => pm.expect(body.access_token).to.be.a('string'));",
+              "pm.collectionVariables.set('token', body.access_token);"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "username", "value": "{{username}}" },
+              { "key": "password", "value": "{{password}}" }
+            ] },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "With email → 200",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "username", "value": "{{email}}" },
+              { "key": "password", "value": "{{password}}" }
+            ] },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Wrong password → 401",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('Generic message', () => pm.expect(pm.response.json().detail).to.eql('Incorrect username or password'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "username", "value": "{{username}}" },
+              { "key": "password", "value": "{{password}}-wrong" }
+            ] },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Unknown user → 401",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));",
+              "pm.test('Same message as wrong password', () => pm.expect(pm.response.json().detail).to.eql('Incorrect username or password'));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "username", "value": "nobody" },
+              { "key": "password", "value": "{{password}}" }
+            ] },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Missing password → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "body": { "mode": "urlencoded", "urlencoded": [
+              { "key": "username", "value": "{{username}}" }
+            ] },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "JSON body instead of form → 422",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 422', () => pm.response.to.have.status(422));"
+            ] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Me (step 5, not built yet)",
+      "description": "GET /api/auth/me. Header: Authorization: Bearer <token>. Run Login first so {{token}} is set.",
+      "item": [
+        {
+          "name": "Valid token → 200",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "No token → 401",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        },
+        {
+          "name": "Invalid token → 401",
+          "event": [
+            { "listen": "test", "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ] } }
+          ],
+          "request": {
+            "method": "GET",
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "not-a-real-token", "type": "string" }] },
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    }
+  ]
+}

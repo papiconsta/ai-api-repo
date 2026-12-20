@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PredFinance: The Backend Field Guide</title>
+<style>
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #8a8a8a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root { --red: #a11d21; --ink: #111; --muted: #555; --rule: #d6d6d6; }
+
+  .page {
+    width: 8.5in; height: 11in; margin: 0 auto 24px; background: #fff; color: var(--ink);
+    padding: 0.5in 0.8in 0.45in; display: flex; flex-direction: column; overflow: hidden;
+    break-after: page;
+  }
+  .page:last-child { break-after: auto; }
+  @media print { body { background: none; } .page { margin: 0; } }
+
+  .runhead { display: flex; justify-content: space-between; font: 700 10.5pt Arial, sans-serif;
+    letter-spacing: .02em; border-bottom: 1.6px solid var(--ink); padding-bottom: 10px; margin-bottom: 18px; }
+
+  .title { font-family: Bahnschrift, "Arial Narrow", sans-serif; font-stretch: 75%; font-variation-settings: "wght" 700, "wdth" 75;
+    font-weight: 700; line-height: .98; margin: 22px 0 18px; letter-spacing: -.005em; }
+  .title .l1, .title .l3 { font-size: 60pt; display: block; }
+  .title .l2 { font-size: 78pt; display: block; }
+  .redbar { width: 2.7in; height: 8px; background: var(--red); margin-bottom: 20px; }
+  .dek { font: italic 13.5pt Georgia, "Times New Roman", serif; color: var(--muted); margin: 0 0 18px; }
+  .hr { border-top: 1px solid var(--rule); margin-bottom: 16px; }
+
+  .cols { flex: 1 1 auto; min-height: 0; column-count: 2; column-gap: .32in; column-rule: 1px solid var(--rule);
+    column-fill: auto; font: 11.2pt/1.4 "Times New Roman", Times, serif; text-align: justify; hyphens: auto; }
+  .cols p { margin: 0 0 8px; }
+  .lead { font-weight: 700; font-size: 12.6pt; line-height: 1.38; text-align: left; }
+
+  .kicker { font: 700 8.8pt Arial, sans-serif; color: var(--red); text-transform: uppercase; margin: 14px 0 2px;
+    text-align: left; break-after: avoid; }
+  .kicker b { color: var(--ink); }
+  .kicker:first-child { margin-top: 0; }
+  h2 { font: 700 16pt/1.18 Arial, sans-serif; margin: 0 0 8px; text-transform: uppercase; text-align: left; break-after: avoid; }
+  h2 .n { color: var(--red); }
+
+  .rule { border-left: 4px solid var(--red); padding: 2px 0 2px 14px; margin: 12px 0; font-weight: 700;
+    font-size: 11.8pt; line-height: 1.35; text-align: left; break-inside: avoid; }
+  .rule .tag { color: var(--red); }
+
+  pre { font: 8pt/1.4 Consolas, "Courier New", monospace; background: #f4f3ef; border-left: 2px solid var(--ink);
+    padding: 7px 9px; margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word; text-align: left; break-inside: avoid; }
+  code { font: 9.6pt Consolas, "Courier New", monospace; }
+
+  ol.road { margin: 0 0 8px; padding-left: 18px; }
+  ol.road li { margin-bottom: 4px; }
+  ol.refs { margin: 0; padding-left: 18px; font-size: 9.8pt; line-height: 1.35; text-align: left; }
+
+  .wide { flex: 0 0 auto; margin-top: 10px; }
+  .wide h2 { margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font: 9.4pt/1.3 Arial, sans-serif; }
+  th { text-align: left; background: var(--ink); color: #fff; padding: 6px 7px; font-weight: 700; }
+  td { padding: 6px 7px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  td code { font-size: 8.8pt; }
+  tr.planned td { color: #777; }
+
+  .foot { display: flex; justify-content: space-between; font: 9.3pt Arial, sans-serif; border-top: 1px solid var(--rule);
+    padding-top: 8px; margin-top: 12px; flex: 0 0 auto; }
+</style>
+</head>
+<body>
+
+<!-- ===================== PAGE 1 ===================== -->
+<section class="page">
+  <div class="runhead"><span>PREDFINANCE &nbsp;/&nbsp; ENGINEERING REPORT</span><span>DECEMBER 2026</span></div>
+
+  <div class="title">
+    <span class="l1">HOW PREDFINANCE</span>
+    <span class="l2">KNOWS WHO</span>
+    <span class="l3">IS ASKING</span>
+  </div>
+  <div class="redbar"></div>
+  <p class="dek">A field guide to the database, registration, password hashing and token login behind an AI investment assistant.</p>
+  <div class="hr"></div>
+
+  <div class="cols">
+    <div class="kicker">An engineering field guide <b>/ how the backend works</b></div>
+    <p class="lead">PredFinance is an AI assistant that helps investors decide by reading several information sources at once. Before it can give a single answer, it has to know who is asking.</p>
+    <p>This guide documents the foundation built so far: the database, registration, password hashing and token-based login. Every choice is written down with its reason.</p>
+    <p>A backend is not a pile of endpoints. It is a set of decisions about trust: what we store, what we never store, what we check, and what the database must refuse even when the code forgets.</p>
+    <p><b>Status, December 2026:</b> register and login work end to end inside Docker. Protected routes (<code>/me</code>) and logout are next.</p>
+
+    <div class="kicker">01 / The product <b>/ What we are building</b></div>
+    <h2><span class="n">01.</span> What PredFinance is</h2>
+    <p>PredFinance is a FastAPI backend for an AI financial assistant built with pydantic-ai. A user asks about a stock or a market; the agent gathers data from several sources and answers with its reasoning.</p>
+    <p>The same API will serve a minimal web chat first and a React Native app later, so everything is designed as a plain HTTP API with JSON in and JSON out.</p>
+    <p>Conversations are the product's memory. Every request and response is stored, so the assistant can continue a thread and so answer quality can be evaluated later.</p>
+  </div>
+
+  <div class="foot"><span>PredFinance &middot; branch auth-feat</span><span>PAGE 01 &nbsp;/&nbsp; THE BACKEND FIELD GUIDE</span></div>
+</section>
+
+<!-- ===================== PAGE 2 ===================== -->
+<section class="page">
+  <div class="runhead"><span>PREDFINANCE &nbsp;/&nbsp; ENGINEERING REPORT</span><span>DECEMBER 2026</span></div>
+
+  <div class="cols">
+    <div class="kicker">02 / The stack <b>/ What runs where</b></div>
+    <h2><span class="n">02.</span> The stack, and why</h2>
+    <p><b>FastAPI</b> handles routing, validation and the automatic OpenAPI docs at <code>/docs</code>. <b>Async psycopg&nbsp;3</b> talks to <b>PostgreSQL&nbsp;18</b> without blocking the event loop. <b>pwdlib</b> hashes passwords with Argon2id, and <b>PyJWT</b> signs access tokens. Dependencies are managed with <b>uv</b> on Python&nbsp;3.14.</p>
+    <p><b>Docker Compose</b> runs three services: <code>api</code> on port 8000, <code>db</code> on 5432 and <code>pgadmin</code> on 5050.</p>
+    <div class="rule"><span class="tag">FIELD RULE.</span> Develop where you deploy. The API always runs in Docker: async psycopg cannot use Windows' default event loop, and production will be an Ubuntu VM anyway.</div>
+
+    <div class="kicker">03 / The data <b>/ What we keep</b></div>
+    <h2><span class="n">03.</span> The database</h2>
+    <p>Three tables. <b>users</b> holds identity. <b>conversations</b> belong to a user and carry a title and timestamps. <b>messages</b> belong to a conversation: <code>kind</code> is either <i>request</i> or <i>response</i>, and <code>content</code> is JSONB, so the full model output can be stored without a rigid schema.</p>
+<pre>CREATE TABLE users (
+  id             SERIAL PRIMARY KEY,
+  username       VARCHAR(50) NOT NULL UNIQUE,
+  email          TEXT NOT NULL UNIQUE,
+  password_hash  VARCHAR(255) NOT NULL,
+  created_at     TIMESTAMPTZ NOT NULL
+                 DEFAULT now(),
+  deactivated_at TIMESTAMPTZ
+);</pre>
+    <p>Indexes follow the queries: conversations by <code>user_id</code>, and messages by <code>(conversation_id, id)</code> so a thread loads in order. The <code>UNIQUE</code> constraints on username and email already create the indexes that login uses.</p>
+    <p><b>Deactivation is a soft delete.</b> A user who leaves gets <code>deactivated_at</code> set. Their data is kept for 90 days, then purged. Login ignores deactivated accounts.</p>
+    <div class="rule"><span class="tag">FIELD RULE.</span> The application check is a courtesy; the constraint is the guarantee. Two identical sign-ups can pass a SELECT at the same moment. Only UNIQUE stops the second one.</div>
+
+    <div class="kicker">04 / The plumbing <b>/ How a request gets a database</b></div>
+    <h2><span class="n">04.</span> Dependency injection</h2>
+    <p>Handlers never open connections themselves. They declare what they need, and FastAPI provides it. <code>get_db</code> is a <i>yield dependency</i>: it connects before the handler runs, commits after the handler succeeds, and always disconnects.</p>
+<pre>async def get_db():
+    db = DatabaseConnector()
+    await db.connect()
+    try:
+        yield db
+        await db.conn.commit()
+    finally:
+        await db.disconnect()
+
+get_db_connector_dependency = Annotated[
+    DatabaseConnector, Depends(get_db)]</pre>
+    <p>If the handler raises, the commit line never runs and PostgreSQL rolls the transaction back. A failed request leaves no half-written rows.</p>
+    <p><code>Depends</code> belongs only in handler signatures. Helper functions such as <code>fetchUser</code> receive <code>db</code> as a plain argument. All SQL uses <code>%s</code> placeholders; values are never formatted into query strings, which rules out SQL injection.</p>
+    <p><b>Next:</b> one connection per request is fine for development. Production will open an <code>AsyncConnectionPool</code> once, in the application's lifespan, and lend connections to requests.</p>
+  </div>
+
+  <div class="foot"><span>PredFinance &middot; branch auth-feat</span><span>PAGE 02 &nbsp;/&nbsp; THE BACKEND FIELD GUIDE</span></div>
+</section>
+
+<!-- ===================== PAGE 3 ===================== -->
+<section class="page">
+  <div class="runhead"><span>PREDFINANCE &nbsp;/&nbsp; ENGINEERING REPORT</span><span>DECEMBER 2026</span></div>
+
+  <div class="cols">
+    <div class="kicker">05 / Registration <b>/ Creating an identity</b></div>
+    <h2><span class="n">05.</span> Register</h2>
+    <p><code>POST /api/auth/register</code>. Validation happens before any of our code runs. Pydantic rejects bad input with <b>422</b>: username 3–50 characters from letters, digits, underscore, dot and hyphen; password 8–100 characters; email must be a valid address.</p>
+    <p>Usernames cannot contain <code>@</code>, so a username can never collide with somebody else's email at login.</p>
+    <p>The flow: check whether the username or email is taken (<b>409</b>); hash the password; insert the row and return it. The response is <code>{id, username, email}</code>, never the password or its hash. Registering does not log the user in: the client calls login next.</p>
+    <p><b>Hashing.</b> Passwords are hashed with Argon2id, using <code>PasswordHash.recommended()</code> from pwdlib. Each hash embeds its own random salt, so the same password hashed twice gives two different strings. Argon2 is deliberately slow and CPU-bound, so it runs in a worker thread to keep the event loop free for other requests.</p>
+<pre>hashed = await run_in_threadpool(
+    password_hash.hash, request.password)
+try:
+    user = await insertIntoDB(request.username,
+        request.email, hashed, db)
+except UniqueViolation:
+    raise HTTPException(409,
+        "Username or email already taken")</pre>
+    <div class="rule"><span class="tag">FIELD RULE.</span> Store proof, not secrets. The database holds a hash that can verify a password but can never reveal it.</div>
+
+    <div class="kicker">06 / Tokens <b>/ Proving who you are</b></div>
+    <h2><span class="n">06.</span> The JWT</h2>
+    <p>After login the client holds a JSON Web Token: three base64url parts joined by dots, <code>header.payload.signature</code>. The header names the algorithm, HS256. The payload carries claims. The signature is HMAC-SHA256 over the first two parts, keyed with <code>SECRET_SERVER_KEY</code>.</p>
+    <p>Two claims are used. <b>sub</b> is the user id as a string: the standard <i>subject</i> claim from RFC&nbsp;7519, stable even if the username changes. <b>exp</b> is the expiry, 30 minutes after issue. PyJWT rejects expired tokens and any token whose signature does not match.</p>
+<pre>def create_access_token(subject: str) -> str:
+    now = datetime.now(timezone.utc)
+    expire = now + timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    payload = {"sub": subject, "exp": expire}
+    return jwt.encode(
+        payload, SECRET_SERVER_KEY,
+        algorithm=ALGORITHM)</pre>
+    <p>The payload is <i>encoded</i>, not encrypted: anyone can read it. That is why it holds an id and never a password or hash. Security comes from the signature, because without the key nobody can produce a valid one.</p>
+    <p>The key lives in <code>.env</code>, never in git. It is read with <code>os.environ</code> so the app fails at startup if it is missing, and it differs per environment so a dev token never works in production.</p>
+  </div>
+
+  <div class="foot"><span>PredFinance &middot; branch auth-feat</span><span>PAGE 03 &nbsp;/&nbsp; THE BACKEND FIELD GUIDE</span></div>
+</section>
+
+<!-- ===================== PAGE 4 ===================== -->
+<section class="page">
+  <div class="runhead"><span>PREDFINANCE &nbsp;/&nbsp; ENGINEERING REPORT</span><span>DECEMBER 2026</span></div>
+
+  <div class="cols">
+    <div class="kicker">07 / Login <b>/ Exchanging a password for a token</b></div>
+    <h2><span class="n">07.</span> Login</h2>
+    <p><code>POST /api/auth/login</code> uses the OAuth2 password flow, so it accepts <b>form data</b>, not JSON. That also makes the Authorize button in <code>/docs</code> work. The username field accepts a username or an email.</p>
+    <p>The query fetches only what login needs, for active accounts only:</p>
+<pre>SELECT id, password_hash FROM users
+WHERE (username = %s OR email = %s)
+  AND deactivated_at IS NULL</pre>
+    <p>The brackets matter. <code>AND</code> binds tighter than <code>OR</code>, so without them a deactivated user could still log in with their email.</p>
+    <p>The password is verified with Argon2 in a worker thread. On success the handler returns a <code>TokenResponse</code>: the signed token plus <code>token_type</code> set to <i>bearer</i>.</p>
+<pre>user = await fetchUserForLogin(
+    form.username, db)
+if user is None or not await \
+        run_in_threadpool(password_hash.verify,
+                          form.password, user[1]):
+    raise HTTPException(401,
+        "Incorrect username or password",
+        headers={"WWW-Authenticate": "Bearer"})
+token = create_access_token(str(user[0]))
+return TokenResponse(access_token=token)</pre>
+    <div class="rule"><span class="tag">FIELD RULE.</span> Same door, same answer. An unknown user and a wrong password get the identical 401, so the API never reveals which accounts exist.</div>
+    <p><b>Known gap.</b> An unknown user is answered slightly faster, because no hash is checked. Verifying against a dummy hash in that case closes the timing difference.</p>
+    <p><b>Logging out.</b> A JWT is stateless: the server stores nothing, so there is nothing to delete. The planned logout gives each token a unique <code>jti</code> and records revoked ones in a <code>revoked_tokens</code> table that every protected route checks.</p>
+  </div>
+
+  <div class="wide">
+    <div class="kicker">08 / Reference <b>/ Every endpoint at a glance</b></div>
+    <h2><span class="n">08.</span> Endpoint reference</h2>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Input</th><th>Success</th><th>Errors</th></tr>
+      <tr><td>GET</td><td><code>/</code></td><td>—</td><td>200 greeting</td><td>—</td></tr>
+      <tr><td>GET</td><td><code>/health</code></td><td>—</td><td>200 <code>{"status": "healthy"}</code></td><td>—</td></tr>
+      <tr><td>POST</td><td><code>/api/auth/register</code></td><td>JSON: username, email, password</td><td>201 <code>{id, username, email}</code></td><td>409 taken &middot; 422 invalid</td></tr>
+      <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Form: username or email, password</td><td>200 <code>{access_token, token_type}</code></td><td>401 credentials &middot; 422 missing</td></tr>
+      <tr class="planned"><td>GET</td><td><code>/api/auth/me</code> (planned)</td><td>Bearer token</td><td>200 <code>{id, username, email}</code></td><td>401 missing or invalid</td></tr>
+      <tr class="planned"><td>POST</td><td><code>/api/auth/logout</code> (planned)</td><td>Bearer token</td><td>204 no content</td><td>401 missing or invalid</td></tr>
+    </table>
+  </div>
+
+  <div class="foot"><span>PredFinance &middot; branch auth-feat</span><span>PAGE 04 &nbsp;/&nbsp; THE BACKEND FIELD GUIDE</span></div>
+</section>
+
+<!-- ===================== PAGE 5 ===================== -->
+<section class="page">
+  <div class="runhead"><span>PREDFINANCE &nbsp;/&nbsp; ENGINEERING REPORT</span><span>DECEMBER 2026</span></div>
+
+  <div class="cols">
+    <div class="kicker">09 / Operations <b>/ Run it, then prove it works</b></div>
+    <h2><span class="n">09.</span> Run and test</h2>
+    <p>Everything starts from the project folder:</p>
+<pre>docker compose up -d --build api
+docker compose logs api --tail 50</pre>
+    <p>Rebuild after every code change. The image copies the code at build time, so a stale container keeps serving the old routes; a 404 for an endpoint you just wrote is the usual sign.</p>
+    <p>Three ways to exercise the API:</p>
+    <ol class="road">
+      <li><b>Interactive docs</b> at <code>localhost:8000/docs</code>, with an Authorize button for tokens.</li>
+      <li><b>curl_requests.md</b>: one-line requests for every case, each with its expected status.</li>
+      <li><b>The Postman collection</b> in the <code>postman</code> folder: a test for every request, and login saves the token automatically. Set the <code>password</code> variable after import.</li>
+    </ol>
+<pre>curl -i -X POST \
+  'http://localhost:8000/api/auth/login' \
+  -d 'username=kostas&amp;password=&lt;password&gt;'</pre>
+    <p>When something returns 500, the answer is in the logs: the last lines name the file, the line and the exception.</p>
+
+    <div class="kicker">10 / Roadmap <b>/ What comes next</b></div>
+    <h2><span class="n">10.</span> From demo to product</h2>
+    <ol class="road">
+      <li><b>Current user:</b> a <code>get_current_user</code> dependency and <code>GET /me</code>.</li>
+      <li><b>Logout:</b> a <code>jti</code> claim and a <code>revoked_tokens</code> denylist.</li>
+      <li><b>Tests and CI:</b> pytest with dependency overrides, run on every push.</li>
+      <li><b>Dev and prod:</b> per-environment <code>.env</code> files, Compose overrides and start scripts.</li>
+      <li><b>/chat</b> with one data source, then a minimal web chat page.</li>
+      <li><b>Deploy</b> to an Ubuntu VM behind HTTPS, with a connection pool and no public database port.</li>
+      <li><b>Later:</b> refresh tokens, retrieval over financial sources, and evals with real numbers.</li>
+    </ol>
+    <div class="rule"><span class="tag">FIELD RULE.</span> Ship the boring parts properly. Auth, tests and deployment are what turn an AI demo into a product people can trust with their decisions.</div>
+
+    <div class="kicker">Sources <b>/ Further reading</b></div>
+    <ol class="refs">
+      <li>RFC 7519, JSON Web Token (JWT). IETF.</li>
+      <li>FastAPI documentation: Security, OAuth2 with Password and JWT; Dependencies with yield.</li>
+      <li>OWASP Cheat Sheet Series: Password Storage; Authentication.</li>
+      <li>psycopg 3 documentation: asynchronous operations and connection pools.</li>
+      <li>pwdlib and PyJWT documentation.</li>
+    </ol>
+  </div>
+
+  <div class="foot"><span>PredFinance &middot; branch auth-feat</span><span>PAGE 05 &nbsp;/&nbsp; THE BACKEND FIELD GUIDE</span></div>
+</section>
+
+</body>
+</html>
